@@ -121,7 +121,8 @@
 
                                 <!-- 2. InProgress: 作業中（押すと一時停止） -->
                                 <DataTrigger Binding="{Binding State, ElementName=Root}" Value="{x:Static models:IssueState.InProgress}">
-                                    <Setter Property="Content" Value="{Binding Issue.ElapsedTime, ElementName=Root}" />
+                                    <Setter Property="Content" Value="{Binding Issue.ElapsedTimeString, ElementName=Root}" />
+                                    <Setter Property="FontSize" Value="15" />
 
                                     <DataTrigger.EnterActions>
                                         <BeginStoryboard>

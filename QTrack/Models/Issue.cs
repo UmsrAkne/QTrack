@@ -12,6 +12,7 @@
         private TimeSpan estimatedDuration;
         private TimeSpan actualDuration;
         private TimeSpan elapsedTime;
+        private string elapsedTimeString = string.Empty;
 
         public string Id { get; init; } = string.Empty;
 
@@ -63,11 +64,18 @@
 
         public TimeSpan ElapsedTime { get => elapsedTime; set => SetProperty(ref elapsedTime, value); }
 
+        public string ElapsedTimeString
+        {
+            get => elapsedTimeString;
+            set => SetProperty(ref elapsedTimeString, value);
+        }
+
         public void UpdateElapsedTime(DateTimeOffset now)
         {
             if (WorkStartedAt != null)
             {
                 ElapsedTime = now - WorkStartedAt.Value;
+                ElapsedTimeString = (int)ElapsedTime.TotalMinutes + "m";
             }
         }
 
