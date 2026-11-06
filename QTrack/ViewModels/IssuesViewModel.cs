@@ -17,6 +17,7 @@ namespace QTrack.ViewModels
         private AsyncRelayCommand<Issue>? toggleCompleteFlagCommand;
         private IssueListItemViewModel? selectedIssue;
         private AsyncRelayCommand<Issue>? startIssueCommand;
+        private List<Issue> workingIssues = new ();
         private readonly ITimerService timerService;
 
         public IssuesViewModel()
@@ -40,7 +41,7 @@ namespace QTrack.ViewModels
             this.timerService = timerService;
             timerService.Tick += (_, args) =>
             {
-                Console.WriteLine("Tick");
+                workingIssues.ForEach(i => i.UpdateElapsedTime(DateTimeOffset.Now));
             };
 
             timerService.Start(TimeSpan.FromSeconds(1));
@@ -140,6 +141,7 @@ namespace QTrack.ViewModels
                 }
 
                 await issueService.AddWorkDurationAsync(issue, duration);
+                workingIssues.Remove(issue);
             });
 
         public AsyncRelayCommand<Issue> StartIssueAsyncCommand =>
@@ -153,6 +155,7 @@ namespace QTrack.ViewModels
                 if (issue.State == IssueState.InProgress)
                 {
                     await issueService.StartIssueAsync(issue);
+                    workingIssues.Add(issue);
                 }
             });
 

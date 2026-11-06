@@ -11,6 +11,7 @@
         private bool isCompleted;
         private TimeSpan estimatedDuration;
         private TimeSpan actualDuration;
+        private TimeSpan elapsedTime;
 
         public string Id { get; init; } = string.Empty;
 
@@ -59,6 +60,16 @@
         }
 
         public bool IsInProgress => State == IssueState.InProgress;
+
+        public TimeSpan ElapsedTime { get => elapsedTime; set => SetProperty(ref elapsedTime, value); }
+
+        public void UpdateElapsedTime(DateTimeOffset now)
+        {
+            if (WorkStartedAt != null)
+            {
+                ElapsedTime = now - WorkStartedAt.Value;
+            }
+        }
 
         public string GetProjectShortName()
         {
