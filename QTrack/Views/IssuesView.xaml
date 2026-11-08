@@ -49,6 +49,7 @@
                                 Width="90"
                                 Command="{Binding RelativeSource={RelativeSource FindAncestor, AncestorType=ListBox}, Path=DataContext.StartIssueAsyncCommand}"
                                 CommandParameter="{Binding}"
+                                Issue="{Binding}"
                                 State="{Binding State}" />
 
                             <Border Width="0" Margin="8,0" />

@@ -1,5 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using System.Windows.Threading;
 using CommunityToolkit.Mvvm.Input;
 using QTrack.Models;
 using QTrack.Services;
@@ -11,13 +10,14 @@ namespace QTrack.ViewModels
     public class IssuesViewModel : BindableBase, ITabViewModels
     {
         private readonly IIssueService issueService;
+        private readonly ITimerService timerService;
+        private readonly List<Issue> workingIssues = new ();
         private Issue pendingIssue = new ();
         private AsyncRelayCommand? quickAddCommand;
         private AsyncRelayCommand? addIssueCommand;
         private AsyncRelayCommand<Issue>? toggleCompleteFlagCommand;
         private IssueListItemViewModel? selectedIssue;
         private AsyncRelayCommand<Issue>? startIssueCommand;
-        private readonly ITimerService timerService;
 
         public IssuesViewModel()
         {
@@ -40,7 +40,7 @@ namespace QTrack.ViewModels
             this.timerService = timerService;
             timerService.Tick += (_, args) =>
             {
-                Console.WriteLine("Tick");
+                workingIssues.ForEach(i => i.UpdateElapsedTime(DateTimeOffset.Now));
             };
 
             timerService.Start(TimeSpan.FromSeconds(1));
@@ -140,6 +140,7 @@ namespace QTrack.ViewModels
                 }
 
                 await issueService.AddWorkDurationAsync(issue, duration);
+                workingIssues.Remove(issue);
             });
 
         public AsyncRelayCommand<Issue> StartIssueAsyncCommand =>
@@ -153,6 +154,7 @@ namespace QTrack.ViewModels
                 if (issue.State == IssueState.InProgress)
                 {
                     await issueService.StartIssueAsync(issue);
+                    workingIssues.Add(issue);
                 }
             });
 

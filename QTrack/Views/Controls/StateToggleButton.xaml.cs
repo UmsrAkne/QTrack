@@ -13,6 +13,12 @@ namespace QTrack.Views.Controls
                 typeof(StateToggleButton),
                 new FrameworkPropertyMetadata(IssueState.Created, FrameworkPropertyMetadataOptions.BindsTwoWayByDefault));
 
+        public readonly static DependencyProperty IssueProperty =
+            DependencyProperty.Register(
+                nameof(Issue),
+                typeof(Issue),
+                typeof(StateToggleButton));
+
         public readonly static DependencyProperty CommandProperty =
             DependencyProperty.Register(nameof(Command), typeof(ICommand), typeof(StateToggleButton));
 
@@ -31,6 +37,12 @@ namespace QTrack.Views.Controls
         {
             get => (IssueState)GetValue(StateProperty);
             set => SetValue(StateProperty, value);
+        }
+
+        public Issue Issue
+        {
+            get => (Issue)GetValue(IssueProperty);
+            set => SetValue(IssueProperty, value);
         }
 
         public ICommand Command
