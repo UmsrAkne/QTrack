@@ -72,11 +72,19 @@
 
         public void UpdateElapsedTime(DateTimeOffset now)
         {
-            if (WorkStartedAt != null)
+            if (WorkStartedAt == null)
             {
-                ElapsedTime = now - WorkStartedAt.Value;
-                ElapsedTimeString = (int)ElapsedTime.TotalMinutes + "m";
+                return;
             }
+
+            ElapsedTime = now - WorkStartedAt.Value;
+
+            ElapsedTimeString = ElapsedTime switch
+            {
+                { TotalMinutes: < 1, } => $"{(int)ElapsedTime.TotalSeconds}s",
+                { TotalHours: < 1, } => $"{ElapsedTime.Minutes}m {ElapsedTime.Seconds}s",
+                _ => $"{(int)ElapsedTime.TotalHours}h {ElapsedTime.Minutes}m",
+            };
         }
 
         public string GetProjectShortName()
