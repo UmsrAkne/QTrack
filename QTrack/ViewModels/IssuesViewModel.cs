@@ -1,5 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using System.Windows.Threading;
 using CommunityToolkit.Mvvm.Input;
 using QTrack.Models;
 using QTrack.Services;
@@ -11,14 +10,14 @@ namespace QTrack.ViewModels
     public class IssuesViewModel : BindableBase, ITabViewModels
     {
         private readonly IIssueService issueService;
+        private readonly ITimerService timerService;
+        private readonly List<Issue> workingIssues = new ();
         private Issue pendingIssue = new ();
         private AsyncRelayCommand? quickAddCommand;
         private AsyncRelayCommand? addIssueCommand;
         private AsyncRelayCommand<Issue>? toggleCompleteFlagCommand;
         private IssueListItemViewModel? selectedIssue;
         private AsyncRelayCommand<Issue>? startIssueCommand;
-        private List<Issue> workingIssues = new ();
-        private readonly ITimerService timerService;
 
         public IssuesViewModel()
         {

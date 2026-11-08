@@ -130,8 +130,8 @@ namespace QTrack.Tests.Services
         [Test]
         public void Upsert_NullEntity_ThrowsArgumentNullException()
         {
-            Assert.Throws<ArgumentNullException>(() => service.Upsert<TestEntity>((TestEntity)null!));
-            Assert.Throws<ArgumentNullException>(() => service.Upsert<TestEntity>((IEnumerable<TestEntity>)null!));
+            Assert.Throws<ArgumentNullException>(() => service.Upsert((TestEntity)null!));
+            Assert.Throws<ArgumentNullException>(() => service.Upsert((IEnumerable<TestEntity>)null!));
         }
     }
 }
