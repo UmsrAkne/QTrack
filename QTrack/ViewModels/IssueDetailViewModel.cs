@@ -5,7 +5,7 @@ using QTrack.Models;
 namespace QTrack.ViewModels
 {
     // ReSharper disable once ClassNeverInstantiated.Global
-    public class IssueDetailViewModel : BindableBase
+    public class IssueDetailViewModel : BindableBase, ITabViewModels
     {
         private Issue? issue;
         private Issue? selectedItem;
@@ -20,6 +20,8 @@ namespace QTrack.ViewModels
         public ObservableCollection<Issue>? LinkedIssues { get; set; } = new ();
 
         public Issue? SelectedItem { get => selectedItem; set => SetProperty(ref selectedItem, value); }
+
+        public string Header { get; set; } = "test issue detail";
 
         [Conditional("DEBUG")]
         private void SetDummyData()

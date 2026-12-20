@@ -16,7 +16,11 @@ namespace QTrack.ViewModels
         public MainWindowViewModel()
         {
             AppLogger.Info("MainWindowViewModel created");
-            issuesVmFactory = () => new IssuesViewModel(new MockIssueService(), new TimerService(), () => new IssueDetailViewModel());
+            issuesVmFactory = () => new IssuesViewModel(
+                new MockIssueService(),
+                new TimerService(),
+                () => new IssueDetailViewModel(),
+                new TabService());
         }
 
         public MainWindowViewModel(

@@ -12,6 +12,7 @@ namespace QTrack.ViewModels
         private readonly IIssueService issueService;
         private readonly ITimerService timerService;
         private readonly Func<IssueDetailViewModel> issueDetailVmFactory;
+        private readonly TabService tabService;
         private readonly List<Issue> workingIssues = new ();
         private Issue pendingIssue = new ();
         private AsyncRelayCommand? quickAddCommand;
@@ -32,7 +33,11 @@ namespace QTrack.ViewModels
             Issues.AddRange(list);
         }
 
-        public IssuesViewModel(IIssueService issueService, ITimerService timerService, Func<IssueDetailViewModel> issueDetailVmFactory)
+        public IssuesViewModel(
+            IIssueService issueService,
+            ITimerService timerService,
+            Func<IssueDetailViewModel> issueDetailVmFactory,
+            TabService tabService)
         {
             AppLogger.Info("IssuesViewModel created");
             AppLogger.Info(issueService.ToString() ?? string.Empty);
@@ -41,6 +46,8 @@ namespace QTrack.ViewModels
 
             this.timerService = timerService;
             this.issueDetailVmFactory = issueDetailVmFactory;
+            this.tabService = tabService;
+
             timerService.Tick += (_, args) =>
             {
                 workingIssues.ForEach(i => i.UpdateElapsedTime(DateTimeOffset.Now));
@@ -181,7 +188,8 @@ namespace QTrack.ViewModels
         {
             // 必要なタイミングでインスタンスを生成する
             IssueDetailViewModel detailVm = issueDetailVmFactory();
-            Console.WriteLine(detailVm);
+            tabService.AddTab(detailVm);
+            tabService.SelectedTab = detailVm;
         }
     }
 }
