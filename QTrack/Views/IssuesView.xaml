@@ -25,7 +25,13 @@
             SelectedItem="{Binding SelectedIssue}">
             <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type viewModels:IssueListItemViewModel}">
-                    <Grid DataContext="{Binding Issue}">
+                    <Grid Background="Transparent" DataContext="{Binding Issue}">
+                        <Grid.InputBindings>
+                            <MouseBinding
+                                Command="{Binding DataContext.OpenIssueDetailCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}"
+                                MouseAction="LeftDoubleClick" />
+                        </Grid.InputBindings>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition />
                             <ColumnDefinition Width="Auto" />

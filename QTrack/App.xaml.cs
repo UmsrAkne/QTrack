@@ -39,6 +39,7 @@ public partial class App
         containerRegistry.RegisterSingleton<ProjectsViewModel>();
         containerRegistry.Register<IssuesViewModel>();
         containerRegistry.Register<ITimerService, TimerService>();
+        containerRegistry.Register<IssueDetailViewModel>();
 
         var settings = AppSettings.Load();
         settings.Save();

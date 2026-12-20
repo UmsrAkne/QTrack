@@ -11,6 +11,7 @@ namespace QTrack.ViewModels
     {
         private readonly IIssueService issueService;
         private readonly ITimerService timerService;
+        private readonly Func<IssueDetailViewModel> issueDetailVmFactory;
         private readonly List<Issue> workingIssues = new ();
         private Issue pendingIssue = new ();
         private AsyncRelayCommand? quickAddCommand;
@@ -18,6 +19,7 @@ namespace QTrack.ViewModels
         private AsyncRelayCommand<Issue>? toggleCompleteFlagCommand;
         private IssueListItemViewModel? selectedIssue;
         private AsyncRelayCommand<Issue>? startIssueCommand;
+        private DelegateCommand? openIssueDetailCommand;
 
         public IssuesViewModel()
         {
@@ -30,7 +32,7 @@ namespace QTrack.ViewModels
             Issues.AddRange(list);
         }
 
-        public IssuesViewModel(IIssueService issueService, ITimerService timerService)
+        public IssuesViewModel(IIssueService issueService, ITimerService timerService, Func<IssueDetailViewModel> issueDetailVmFactory)
         {
             AppLogger.Info("IssuesViewModel created");
             AppLogger.Info(issueService.ToString() ?? string.Empty);
@@ -38,6 +40,7 @@ namespace QTrack.ViewModels
             this.issueService = issueService;
 
             this.timerService = timerService;
+            this.issueDetailVmFactory = issueDetailVmFactory;
             timerService.Tick += (_, args) =>
             {
                 workingIssues.ForEach(i => i.UpdateElapsedTime(DateTimeOffset.Now));
@@ -158,6 +161,12 @@ namespace QTrack.ViewModels
                 }
             });
 
+        public DelegateCommand OpenIssueDetailCommand =>
+            openIssueDetailCommand ??= new (() =>
+            {
+                OpenDetail();
+            });
+
         public async Task InitializeAsync(Project project)
         {
             CurrentProject = project;
@@ -166,6 +175,13 @@ namespace QTrack.ViewModels
             Issues.AddRange(issues.Select(i => new IssueListItemViewModel(i)));
 
             Header = $"{project.Name} の課題";
+        }
+
+        private void OpenDetail()
+        {
+            // 必要なタイミングでインスタンスを生成する
+            IssueDetailViewModel detailVm = issueDetailVmFactory();
+            Console.WriteLine(detailVm);
         }
     }
 }
