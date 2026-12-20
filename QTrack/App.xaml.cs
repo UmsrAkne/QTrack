@@ -37,6 +37,7 @@ public partial class App
         #endif
 
         containerRegistry.RegisterSingleton<ProjectsViewModel>();
+        containerRegistry.RegisterSingleton<TabService>();
         containerRegistry.Register<IssuesViewModel>();
         containerRegistry.Register<ITimerService, TimerService>();
         containerRegistry.Register<IssueDetailViewModel>();

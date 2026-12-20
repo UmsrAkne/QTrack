@@ -56,8 +56,8 @@
     <TabControl
         Background="{StaticResource DarkBackgroundBrush}"
         BorderThickness="0"
-        ItemsSource="{Binding TabViewModels}"
-        SelectedItem="{Binding SelectedTab}"
+        ItemsSource="{Binding TabService.Tabs}"
+        SelectedItem="{Binding TabService.SelectedTab}"
         Style="{x:Null}">
 
         <TabControl.ItemContainerStyle>
