@@ -16,14 +16,19 @@ namespace QTrack.ViewModels
         public MainWindowViewModel()
         {
             AppLogger.Info("MainWindowViewModel created");
-            issuesVmFactory = () => new IssuesViewModel(new MockIssueService(), new TimerService());
+            issuesVmFactory = () => new IssuesViewModel(
+                new MockIssueService(),
+                new TimerService(),
+                () => new IssueDetailViewModel(),
+                new TabService());
         }
 
         public MainWindowViewModel(
             ProjectsViewModel projectsVm,
             Func<IssuesViewModel> issuesVmFactory,
             AppSettings appSettings,
-            CommandPaletteViewModel commandPaletteVm)
+            CommandPaletteViewModel commandPaletteVm,
+            TabService tabService)
         {
             AppLogger.Info("MainWindowViewModel created");
 
@@ -38,8 +43,9 @@ namespace QTrack.ViewModels
 
             AppLogger.Info(projectsVm.ToString() ?? string.Empty);
             this.issuesVmFactory = issuesVmFactory;
-            TabViewModels.Add(projectsVm);
-            SelectedTab = projectsVm;
+            TabService = tabService;
+            TabService.AddTab(projectsVm);
+            TabService.SelectedTab = projectsVm;
 
             projectsVm.OpenProjectEvent += OnOpenProjectEvent;
 
@@ -50,13 +56,11 @@ namespace QTrack.ViewModels
 
         public string Title { get => title; set => SetProperty(ref title, value); }
 
-        public ObservableCollection<ITabViewModels> TabViewModels { get; set; } = new ();
-
-        public ITabViewModels? SelectedTab { get => selectedTab; set => SetProperty(ref selectedTab, value); }
-
         public CommandPaletteViewModel CommandPaletteViewModel { get; set; }
 
         public DelegateCommand TogglePaletteCommand => new (OnToggleCommandPalette);
+
+        public TabService TabService { get; }
 
         private async void OnOpenProjectEvent(object? sender, Project project)
         {
@@ -81,13 +85,13 @@ namespace QTrack.ViewModels
         private async Task OnOpenProjectIssuesAsync(Project project)
         {
             // 1. 既に開いているタブがあればそれをアクティブにする（重複オープンを防ぐ場合）
-            var existingTab = TabViewModels
+            var existingTab = TabService.Tabs
                 .OfType<IssuesViewModel>()
                 .FirstOrDefault(vm => vm.CurrentProject?.Name == project.Name);
 
             if (existingTab != null)
             {
-                SelectedTab = existingTab;
+                TabService.SelectedTab = existingTab;
                 return;
             }
 
@@ -98,8 +102,8 @@ namespace QTrack.ViewModels
             await newIssuesVm.InitializeAsync(project);
 
             // 4. タブ一覧に追加して選択状態にする
-            TabViewModels.Add(newIssuesVm);
-            SelectedTab = newIssuesVm;
+            TabService.AddTab(newIssuesVm);
+            TabService.SelectedTab = newIssuesVm;
         }
 
         private void OnToggleCommandPalette()
@@ -111,7 +115,7 @@ namespace QTrack.ViewModels
             else
             {
                 // 選択中のタブや選択課題の情報を渡して開く
-                CommandPaletteViewModel.Open(contextDescription: SelectedTab?.Header);
+                CommandPaletteViewModel.Open(contextDescription: TabService.SelectedTab?.Header);
             }
         }
 
@@ -124,9 +128,9 @@ namespace QTrack.ViewModels
                 await OnOpenProjectIssuesAsync(new Project { Name = "Auto Generated Project 1", });
 
                 if (appSettings.InitialTabIndexForDebug >= 0 &&
-                    appSettings.InitialTabIndexForDebug < TabViewModels.Count)
+                    appSettings.InitialTabIndexForDebug < TabService.Tabs.Count)
                 {
-                    SelectedTab = TabViewModels[appSettings.InitialTabIndexForDebug];
+                    TabService.SelectedTab = TabService.Tabs[appSettings.InitialTabIndexForDebug];
                 }
             }
             catch (Exception ex)

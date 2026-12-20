@@ -25,13 +25,24 @@
             SelectedItem="{Binding SelectedIssue}">
             <ListBox.ItemTemplate>
                 <DataTemplate DataType="{x:Type viewModels:IssueListItemViewModel}">
-                    <Grid DataContext="{Binding Issue}">
+                    <Grid Background="Transparent" DataContext="{Binding Issue}">
+                        <Grid.InputBindings>
+                            <MouseBinding
+                                Command="{Binding DataContext.OpenIssueDetailCommand, RelativeSource={RelativeSource AncestorType=ListBox}}"
+                                CommandParameter="{Binding}"
+                                MouseAction="LeftDoubleClick" />
+                        </Grid.InputBindings>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition />
+                            <RowDefinition />
+                        </Grid.RowDefinitions>
 
                         <StackPanel
+                            Grid.Row="0"
                             Grid.Column="0"
                             Margin="5,1"
                             Orientation="Horizontal">
@@ -63,13 +74,14 @@
                         </StackPanel>
 
                         <StackPanel
+                            Grid.Row="1"
                             Grid.Column="1"
                             Margin="5,0"
                             VerticalAlignment="Bottom"
                             Orientation="Horizontal">
                             <StackPanel.Resources>
                                 <Style TargetType="TextBlock">
-                                    <Setter Property="FontSize" Value="14" />
+                                    <Setter Property="FontSize" Value="16" />
                                     <Setter Property="Foreground" Value="LightGray" />
                                     <Setter Property="FontWeight" Value="Regular" />
                                 </Style>
